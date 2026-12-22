@@ -1,0 +1,45 @@
+user-lark-cli 使用许可
+
+版权所有 (c) 2026 Loki。保留所有权利。
+
+user-lark-cli（下称“本软件”，包括程序、安装脚本和随附的文档）可以免费使用，源代码不公开。
+下载、安装或使用本软件，即表示同意以下条款。
+
+1. 可以做的
+   免费下载、安装、复制和运行本软件，用于个人用途，或在你所在的公司、团队内部使用。
+
+2. 不可以做的
+   未经版权人书面同意，不得：
+   (1) 向他人分发、转售或出租本软件，或把它作为产品、服务的一部分提供给他人。分享本软件的官方下载地址
+       不受此限；
+   (2) 修改本软件，或对它进行反编译、反汇编或其他形式的反向工程；
+   (3) 删除或更改本软件中的版权声明和许可声明。
+
+3. 第三方组件
+   本软件包含的第三方组件按它们各自的许可证授权，清单见随程序提供的 THIRD_PARTY_NOTICES.txt。
+   第 2 条不限制这些许可证（例如 LGPL）或法律明确允许你做的事。
+
+4. 早期版本
+   曾以 MIT 许可证公开的版本（1.1.0 及更早）继续适用 MIT 许可证，已经授予的权利不受影响。
+
+5. 免责声明
+   本软件是个人开发的非官方工具，与 Lark、飞书及其运营公司没有关系。它以你自己的账号身份操作，
+   你对用它进行的操作负责，并应遵守 Lark 的服务条款和你所在组织的规定。
+   本软件按“现状”提供，不作任何明示或暗示的保证，包括但不限于适销性、特定用途适用性和不侵权。
+   在法律允许的最大范围内，版权人不对使用或无法使用本软件造成的任何损失承担责任。
+
+--------------------------------------------------------------------------------
+
+English summary (the Chinese text above is the license)
+
+Copyright (c) 2026 Loki. All rights reserved.
+
+You may download, install, copy and run user-lark-cli free of charge, for yourself or inside your own
+organization. Without written permission you may not redistribute, resell or rent it, offer it as part of a
+product or service, modify it, reverse engineer it, or remove its notices. Linking to the official download
+page is fine. Third-party components are under their own licenses (THIRD_PARTY_NOTICES.txt), and nothing here
+restricts what those licenses (such as the LGPL) or the law expressly allow. Versions published under the MIT
+License (1.1.0 and earlier) stay under it.
+
+This is an unofficial tool, not affiliated with Lark or Feishu. It is provided "as is", without warranty of any
+kind, and the copyright holder is not liable for any loss arising from its use.
