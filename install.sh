@@ -86,8 +86,13 @@ sha256() {
   else openssl dgst -sha256 "$1" | sed 's/^.*= *//'; fi
 }
 
-# A folder with the source version (a git clone, which keeps its logins inside).
-is_source() { [ -f "$1/lib/keepalive.js" ] || { [ -e "$1/.git" ] && [ -e "$1/user-lark-cli" ]; }; }
+# A folder with the source version: a git clone, which keeps its logins inside. A clone that was pulled or reset by hand to what is published
+# now has lost the program, but not the logins.
+is_source() {
+  if [ -f "$1/lib/keepalive.js" ]; then return 0; fi
+  if [ ! -e "$1/.git" ]; then return 1; fi
+  [ -e "$1/user-lark-cli" ] || [ -e "$1/.lark_cookie" ] || [ -d "$1/.lark_profiles" ]
+}
 origin_of() { sed -n 's/^[[:space:]]*url = //p' "$1/.git/config" 2>/dev/null | head -n 1; }
 from_public() { case "$(origin_of "$1")" in *kai648846760/user-lark-cli | *kai648846760/user-lark-cli.git) return 0 ;; *) return 1 ;; esac; }
 
