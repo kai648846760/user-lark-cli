@@ -53,6 +53,8 @@ user-lark-cli update
 |---|---|
 | `user-lark-cli drive search 周报` | 搜索文档、表格和文件 |
 | `user-lark-cli docs read "https://example.larksuite.com/docx/xxxx" > doc.md` | 把文档存成 Markdown 文件 |
+| `user-lark-cli docs read "https://example.larksuite.com/docx/xxxx" --doc-format xml --detail full --raw > doc.xml` | 把文档存成 DocxXML 文件，合并单元格、列宽、颜色、编号都在里面 |
+| `user-lark-cli docs update "https://example.larksuite.com/docx/xxxx" --command overwrite --file doc.xml` | 改完 `doc.xml` 后写回原文档 |
 | `user-lark-cli docs create 周报 --file weekly.md` | 用 Markdown 文件新建文档 |
 | `user-lark-cli sheet read --url "https://example.larksuite.com/sheets/xxxx" --range A1:C10` | 读表格的一块区域（第一张子表；别的子表加 `--sheet 名称`） |
 | `user-lark-cli base records xxxx --limit 20` | 读多维表格的记录，`xxxx` 是链接里 `/base/` 后面那一段 |
@@ -349,15 +351,15 @@ curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/ski
 </details>
 
 <details>
-<summary><b>docs</b>：云文档（新版文档 docx：Markdown 读写与局部读取、精确修改、图片/附件、历史版本、封面、画板、评论、新建），25 条</summary>
+<summary><b>docs</b>：云文档（新版文档 docx：Markdown / DocxXML 读写与局部读取、精确修改、图片/附件、历史版本、封面、画板、评论、新建），25 条</summary>
 
 | 命令 | 作用 |
 |---|---|
 | `docs watch` | 实时监听改动：通过网页编辑器的协同长连接，每个改动输出一行 JSON（谁、什么时候、改了什么），断线自动重连并补回漏掉的改动 |
-| `docs read` | 读取文档正文，转成 Markdown；可只读目录、某一节、某个区间或关键词命中处，可读历史版本，可带块 ID 和样式明细 |
+| `docs read` | 读取文档正文，转成 Markdown 或官方的 DocxXML；可只读目录、某一节、某个区间或关键词命中处，可读历史版本，可带块 ID 和样式明细 |
 | `docs blocks` | 文档的块结构：每块的 ID、类型、父子关系、文字、样式、公式、待办状态、代码语言、画板/表格 token |
 | `docs comments` | 读取评论和回复（文档、电子表格、多维表格都可以） |
-| `docs create` | 新建文档（docx）：空白，或直接带上 Markdown 内容；建在文件夹、知识库节点下或个人知识库 |
+| `docs create` | 新建文档（docx）：空白，或直接带上 Markdown / DocxXML 内容；建在文件夹、知识库节点下或个人知识库 |
 | `docs append` | 在文档末尾（或开头）追加内容：普通段落（每行一段）、N 级标题，或把 Markdown 写成原生块 |
 | `docs edit` | 把一个块的文字整体替换成新文字（单行） |
 | `docs delete-block` | 删除一个或多个块，连同其中的全部内容（列表子项、引用里的段落、表格及单元格、画板等） |

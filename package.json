@@ -1,7 +1,7 @@
 {
   "//": "只给早期用 git clone 安装的版本用：它的 update 命令会运行这里的 postinstall，换成现在的独立程序。安装请看 README.md。",
   "name": "user-lark-cli",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {

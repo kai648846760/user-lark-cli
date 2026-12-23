@@ -56,7 +56,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 | `im` / `group` | 消息收发与编辑撤回、图片文件、转发、搜索、表情、Pin、标签（含规则标签）、标记；建群改群（含群设置、头像）、入群申请、成员与管理员、公告、话题、已读 |
 | `watch` / `event` | 实时消息与 39 种事件（一条长连接，NDJSON 输出）：IM、任务、日程、邮件、审批、个人状态、文档评论，以及审批结果 / 任务指派 / 日程邀请 / 妙记生成等助手卡片事件；`--profiles a,b` 同时收多个账号 |
 | `drive` | 云空间文件：上传下载、导入导出、整理、搜索、评论、权限、版本、本地同步 |
-| `docs` / `whiteboard` | 新版文档读写（Markdown）、局部修改、图片附件、历史版本；画板读取、导出（JSON / SVG / 源码）、用 Mermaid / PlantUML / SVG / 流程图写入（架构、流程、泳道、时序、状态机、ER、类图、思维导图、饼图、甘特、折线、柱状等），按 JSON 原样复制画板 |
+| `docs` / `whiteboard` | 新版文档读写（Markdown；合并单元格、列宽、颜色、评论等 Markdown 没有的内容用官方的 DocxXML：`docs read <文档> --doc-format xml --detail full` 读，`docs create` / `docs update` 加 `--doc-format xml` 写。改完写回去：读的时候再加 `--raw` 存成 `doc.xml`，然后 `docs update <文档> --command overwrite --file doc.xml`；不加 `--detail full` 就没有颜色、列宽、对齐，写回去会丢。只改几处用 `--command str_replace` / `block_replace`，其余内容和评论不动）、局部修改、图片附件、历史版本；画板读取、导出（JSON / SVG / 源码）、用 Mermaid / PlantUML / SVG / 流程图写入（架构、流程、泳道、时序、状态机、ER、类图、思维导图、饼图、甘特、折线、柱状等），按 JSON 原样复制画板 |
 | `wiki` / `markdown` | 知识空间与节点；云空间原生 .md 文件 |
 | `sheet` / `base` | 电子表格；多维表格（表、字段、视图、记录、附件、记录评论、父子记录、引用其他表的选项、仪表盘、表单、工作流、权限） |
 | `slides` / `mindnote` | 幻灯片；思维笔记（节点增删改移、复制分支、文字样式 / 标题级别 / 颜色、备注、完成、高亮、折叠展开、结构与连线、图片，导入 XMind / FreeMind / OPML，导出 .mm / .md / .opml） |
