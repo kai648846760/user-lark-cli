@@ -460,9 +460,9 @@ curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/ski
 | `base field-create` | 新建一个或多个字段，字段用官方字段 JSON 定义（数组一次提交） |
 | `base record-list` | 读记录：筛选、排序、分页、只取部分字段；可写成 NDJSON 文件 + 清单（由 CLI 计算） |
 | `base record-search` | 在指定字段里搜关键词（不区分大小写，按显示值包含匹配），可再加筛选和排序；可写成 NDJSON 文件（由 CLI 计算） |
-| `base record-upsert` | 没给 --record-id 时新增一条记录，给了时修改该记录（等同 base add / base update） |
-| `base record-batch-create` | 批量新增记录（最多 200 条；一个变更集；等同 base add --records） |
-| `base record-batch-update` | 批量修改记录，每条各自的字段值（最多 200 条；等同 base update --records） |
+| `base record-upsert` | 没给 --record-id 时新增一条记录，给了时修改该记录（空值、链接、日期的写法和 base add / base update 不同；见帮助） |
+| `base record-batch-create` | 批量新增记录（最多 200 条；一个变更集；空值、链接、日期的写法和 base add --records 不同；见帮助） |
+| `base record-batch-update` | 批量修改记录，每条各自的字段值（最多 200 条；空值、链接、日期的写法和 base update --records 不同；见帮助） |
 | `base record-delete` | 删除一条或多条记录（等同 base delete-record） |
 | `base view-list` | 列出视图及其筛选/排序/分组/隐藏字段（等同 base views；带分页） |
 | `base view-create` | 新建一个或多个视图（等同 base view-add；表单用 base form-create） |
