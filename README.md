@@ -1,6 +1,6 @@
 # user-lark-cli
 
-在终端里用你自己的 Lark 账号收发消息、读写文档和表格，管理日程、任务、邮件和审批。手机扫码登录就能用，不需要创建应用或机器人，也适合交给脚本和 AI 助手调用。
+在终端里用你自己的 Lark 账号收发消息、读写文档和表格，管理日程、任务、邮件和审批。手机扫码或在浏览器里登录就能用，不需要创建应用或机器人，也适合交给脚本和 AI 助手调用。
 
 支持 Lark 国际版（larksuite.com）账号，不支持飞书（feishu.cn）账号。这是个人开发的非官方工具，与 Lark 官方无关。
 
@@ -14,7 +14,7 @@
 curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/install.sh | bash
 ```
 
-它会下载程序、设置好命令，最后显示一个二维码。用手机 Lark 扫码并确认，就可以用了。先给自己发一条消息试试：
+它会下载程序、设置好命令，最后显示一个二维码。用手机 Lark 扫码并确认，就可以用了。不方便扫码就按回车键，改在打开的浏览器窗口里登录。先给自己发一条消息试试：
 
 ```bash
 user-lark-cli im send self 你好
@@ -100,12 +100,13 @@ user-lark-cli --jq '.users[] | {name, id}' contact search-user 张三
 
 ### 登录和多个账号
 
-登录会自动续期，一般只需要扫一次码。失效时运行 `user-lark-cli auth login` 重新扫码。Linux 上如果很久才用一次，可以按登录后的提示加一行定时任务，避免登录过期。
+登录会自动续期，一般只需要登录一次。失效时运行 `user-lark-cli auth login` 重新登录。Linux 上如果很久才用一次，可以按登录后的提示加一行定时任务，避免登录过期。
 
 | 命令 | 作用 |
 |---|---|
 | `user-lark-cli whoami` | 看看登录的是谁 |
-| `user-lark-cli profile add work` | 扫码添加另一个账号，取名 work |
+| `user-lark-cli auth login --browser` | 不扫码，在浏览器窗口里登录（邮箱、手机号、Google、SSO 等） |
+| `user-lark-cli profile add work` | 扫码添加另一个账号，取名 work（也可以加 `--browser`） |
 | `user-lark-cli --profile work im messages self` | 用这个账号运行命令（任何命令前都可以加 `--profile work`） |
 | `user-lark-cli profile list` | 这台电脑上的所有账号 |
 
@@ -133,7 +134,7 @@ curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/ski
 
 | 命令 | 作用 |
 |---|---|
-| `auth login` | 终端扫码登录（二维码自动刷新），校验身份后保存 cookie，并自动安装后台保活 |
+| `auth login` | 终端扫码登录（二维码自动刷新），或用 --browser 在浏览器窗口里登录；校验身份后保存 cookie，并自动安装后台保活 |
 | `auth whoami` | 当前登录用户、租户、域名，以及 cookie 是否有效 |
 | `auth status` | whoami 的全部字段 + 登录态续期状态 + 后台保活任务概况；--all 一次检查本机所有账号 |
 | `auth refresh` | 立即心跳；服务端要求续期（或 --force）时用 DPoP 证明续期设备绑定凭证 |
@@ -1025,7 +1026,7 @@ curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/ski
 | `update` | 更新到最新版本：下载、校验、确认能运行后才替换，失败时保留原来的版本。--check 只查看有没有新版本 |
 | `map` | 功能清单（JSON）：每个模块的全部命令和一句话说明，取自帮助，总是和当前版本一致 |
 | `help` | 帮助：不带参数列出全部命令；带模块/命令显示参数、选项、输出格式和示例 |
-| `profile` | 命名账号管理：列出、扫码新增、删除、改名 |
+| `profile` | 命名账号管理：列出、登录新增、删除、改名 |
 | `completion` | 输出 shell 命令补全脚本：模块、命令、选项，以及 --format / --profile 的值 |
 
 </details>
@@ -1046,7 +1047,9 @@ curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/ins
 
 **提示 `command not found`**：重新打开一个终端再试。
 
-**提示登录已失效**：运行 `user-lark-cli auth login` 重新扫码。
+**不方便扫码**：显示二维码时按回车键，或者运行 `user-lark-cli auth login --browser`。它会打开一个单独的浏览器窗口，在里面登录后窗口自动关闭，不影响你平时用的浏览器。电脑上要装有 Chrome、Edge、Brave、Chromium 或 Vivaldi。
+
+**提示登录已失效**：运行 `user-lark-cli auth login` 重新登录。
 
 **其他问题**：到 [Issues](https://github.com/kai648846760/user-lark-cli/issues) 反馈，写上你运行的命令、完整报错和 `user-lark-cli --version` 的结果。发之前请去掉姓名、ID、链接等个人和公司信息。
 

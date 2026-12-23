@@ -5,7 +5,7 @@ description: 用 user-lark-cli 以登录用户本人身份操作 Lark（飞书�
 
 # user-lark-cli
 
-纯 user 身份的 Lark 命令行：终端扫码登录一次，之后以你本人的身份调用网页端 / 客户端自己用的接口。能做的事和你在网页里能做的一样（看得到的才能读，有权限的才能改）。每条命令的参数、输出和例子都在帮助里：`user-lark-cli help`。
+纯 user 身份的 Lark 命令行：登录一次（手机扫码或浏览器窗口），之后以你本人的身份调用网页端 / 客户端自己用的接口。能做的事和你在网页里能做的一样（看得到的才能读，有权限的才能改）。每条命令的参数、输出和例子都在帮助里：`user-lark-cli help`。
 
 ## 先确认能用
 
@@ -13,7 +13,9 @@ description: 用 user-lark-cli 以登录用户本人身份操作 Lark（飞书�
 user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；keepalive 字段是后台续期任务的状态
 ```
 
-- 没登录：请用户自己在终端里运行 `user-lark-cli auth login`，用手机 Lark 扫码并确认。二维码要显示在用户看得到的终端里，不要替用户在后台运行。
+- 没登录，两种办法：
+  - 请用户自己在终端里运行 `user-lark-cli auth login`，用手机 Lark 扫码并确认。二维码要显示在用户看得到的终端里，不要替用户在后台运行。
+  - 用户就在这台电脑前时，也可以由你在后台运行 `user-lark-cli auth login --browser`：屏幕上会打开一个浏览器窗口，请用户在里面登录（你不要代填账号密码），登录后窗口自动关闭，命令打印“登录成功”并以 0 退出；10 分钟没登录或窗口被关掉时退出码为 1。运行前先告诉用户会弹出窗口。
 - 找不到命令：先试完整路径 `~/.local/bin/user-lark-cli`（刚装完时，已经打开的终端还没有新的 PATH）。
 - 没安装，并且用户要求安装：`curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/install.sh | bash`。由 AI 助手运行时它只安装、不显示二维码，装完再请用户登录。
 - 更新：`user-lark-cli update --check` 只查看有没有新版本（`updateAvailable`，`changes` 是更新内容）。`user-lark-cli update` 会替换程序，只在用户要求时运行；下载、校验、试运行都通过才替换，失败时保留旧版本。输出里的 `stillOld` 是还在用旧版本的进程（例如正在运行的 `watch`），重启后才用新版本。
@@ -69,7 +71,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 
 ## 出问题时
 
-- `Lark 登录态已失效…请运行 user-lark-cli auth login`：请用户重新扫码登录。
+- `Lark 登录态已失效…请运行 user-lark-cli auth login`：请用户重新登录，办法同上。
 - 后台续期任务（macOS）的状态：`user-lark-cli auth keepalive --status`；修复：`user-lark-cli auth keepalive --ensure`。
 - 某个功能在本租户 / 本账号不可用（未开通、没有权限）时命令会说明原因；不要换别的接口绕过。
 - 多维表格报 `no permission for table …`：对方开了高级权限，你的角色打不开这张表，请用户找所有者开通。`base table-list` 的 `tables` 只含能打开的表，打不开的 ID 在 `noPermissionTables`；向用户报告“共有几张表”时两部分都要算。
