@@ -4,7 +4,7 @@
 
 支持 Lark 国际版（larksuite.com）账号，不支持飞书（feishu.cn）账号。这是个人开发的非官方工具，与 Lark 官方无关。
 
-[安装](#安装) · [更新](#更新) · [用法](#用法) · [给 AI 助手用](#给-ai-助手用) · [支持的命令](#支持的命令) · [卸载](#卸载) · [常见问题](#常见问题)
+[安装](#安装) · [登录](#登录) · [更新](#更新) · [用法](#用法) · [给 AI 助手用](#给-ai-助手用) · [支持的命令](#支持的命令) · [卸载](#卸载) · [常见问题](#常见问题)
 
 ## 安装
 
@@ -14,13 +14,45 @@
 curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/install.sh | bash
 ```
 
-它会下载程序、设置好命令，最后显示一个二维码。用手机 Lark 扫码并确认，就可以用了。不方便扫码就按回车键，改在打开的浏览器窗口里登录。先给自己发一条消息试试：
+它会下载程序、设置好命令，最后显示一个二维码让你登录：用手机 Lark 扫码，或者按回车键改用浏览器登录（见[登录](#登录)）。登录后先给自己发一条消息试试：
 
 ```bash
 user-lark-cli im send self 你好
 ```
 
 支持 macOS 13 及以上和 Linux（x64、arm64）。Windows 请先在 PowerShell 里运行 `wsl --install` 装好 WSL，再到 WSL 的终端里粘贴上面的安装命令。
+
+## 登录
+
+两种方式任选一种，登录一次以后会自动续期。
+
+**手机扫码**：运行下面的命令，用手机 Lark 扫终端里的二维码并确认。
+
+```bash
+user-lark-cli auth login
+```
+
+**浏览器登录，不需要手机**：运行下面的命令，或者在显示二维码时按回车键。
+
+```bash
+user-lark-cli auth login --browser
+```
+
+它会打开一个单独的浏览器窗口，在里面用邮箱、手机号、Google、SSO 等方式登录，登录后窗口自动关闭，不影响你平时用的浏览器。电脑上要装有 Chrome、Edge、Brave、Chromium 或 Vivaldi。
+
+要同时用几个账号，给每个账号取个名字：
+
+| 命令 | 作用 |
+|---|---|
+| `user-lark-cli whoami` | 看看登录的是谁 |
+| `user-lark-cli profile add work` | 扫码添加另一个账号，取名 work |
+| `user-lark-cli profile add work --browser` | 同上，用浏览器登录 |
+| `user-lark-cli --profile work im messages self` | 用这个账号运行命令（任何命令前都可以加 `--profile work`） |
+| `user-lark-cli profile list` | 这台电脑上的所有账号 |
+
+登录失效时重新登录一次即可。Linux 上如果很久才用一次，可以按登录后的提示加一行定时任务，避免登录过期。
+
+登录数据只保存在你自己电脑的 `~/.user-lark-cli` 里。拿到它的人可以用你的身份操作，不要发给别人。
 
 ## 更新
 
@@ -97,20 +129,6 @@ user-lark-cli --format table im chats
 ```bash
 user-lark-cli --jq '.users[] | {name, id}' contact search-user 张三
 ```
-
-### 登录和多个账号
-
-登录会自动续期，一般只需要登录一次。失效时运行 `user-lark-cli auth login` 重新登录。Linux 上如果很久才用一次，可以按登录后的提示加一行定时任务，避免登录过期。
-
-| 命令 | 作用 |
-|---|---|
-| `user-lark-cli whoami` | 看看登录的是谁 |
-| `user-lark-cli auth login --browser` | 不扫码，在浏览器窗口里登录（邮箱、手机号、Google、SSO 等） |
-| `user-lark-cli profile add work` | 扫码添加另一个账号，取名 work（也可以加 `--browser`） |
-| `user-lark-cli --profile work im messages self` | 用这个账号运行命令（任何命令前都可以加 `--profile work`） |
-| `user-lark-cli profile list` | 这台电脑上的所有账号 |
-
-登录数据只保存在你自己电脑的 `~/.user-lark-cli` 里。拿到它的人可以用你的身份操作，不要发给别人。
 
 ## 给 AI 助手用
 
@@ -1047,9 +1065,9 @@ curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/ins
 
 **提示 `command not found`**：重新打开一个终端再试。
 
-**不方便扫码**：显示二维码时按回车键，或者运行 `user-lark-cli auth login --browser`。它会打开一个单独的浏览器窗口，在里面登录后窗口自动关闭，不影响你平时用的浏览器。电脑上要装有 Chrome、Edge、Brave、Chromium 或 Vivaldi。
+**手机不在身边，或者扫不了码**：运行 `user-lark-cli auth login --browser`，用浏览器登录，见[登录](#登录)。
 
-**提示登录已失效**：运行 `user-lark-cli auth login` 重新登录。
+**提示登录已失效**：重新[登录](#登录)一次。
 
 **其他问题**：到 [Issues](https://github.com/kai648846760/user-lark-cli/issues) 反馈，写上你运行的命令、完整报错和 `user-lark-cli --version` 的结果。发之前请去掉姓名、ID、链接等个人和公司信息。
 
