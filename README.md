@@ -1,10 +1,10 @@
 # user-lark-cli
 
-在终端里用你自己的 Lark 账号收发消息、读写文档和表格，管理日程、任务、邮件和审批。手机扫码或在浏览器里登录就能用，不需要创建应用或机器人，也适合交给脚本和 AI 助手调用。
+在终端里用你自己的 Lark 账号收发消息、读写文档和表格，管理日程、任务、邮件和审批。手机扫码或在浏览器里登录就能用，不需要创建应用或机器人，也适合交给脚本和 AI 助手调用。用过官方 lark-cli 的话，原来的命令大多可以照原样运行，见[官方 lark-cli 写法](#官方-lark-cli-写法)。
 
 支持 Lark 国际版（larksuite.com）账号，不支持飞书（feishu.cn）账号。这是个人开发的非官方工具，与 Lark 官方无关。
 
-[安装](#安装) · [登录](#登录) · [更新](#更新) · [用法](#用法) · [给 AI 助手用](#给-ai-助手用) · [支持的命令](#支持的命令) · [卸载](#卸载) · [常见问题](#常见问题)
+[安装](#安装) · [登录](#登录) · [更新](#更新) · [用法](#用法) · [官方 lark-cli 写法](#官方-lark-cli-写法) · [给 AI 助手用](#给-ai-助手用) · [支持的命令](#支持的命令) · [卸载](#卸载) · [常见问题](#常见问题)
 
 ## 安装
 
@@ -113,8 +113,7 @@ user-lark-cli update
 | `user-lark-cli help` | 全部命令 |
 | `user-lark-cli help im` | 一个模块的全部命令 |
 | `user-lark-cli help im send` | 一条命令的参数、选项和例子 |
-
-官方 lark-cli 的写法也可以直接用，例如 `user-lark-cli calendar +agenda`。
+| `user-lark-cli help calendar +agenda` | 官方 lark-cli 的一条命令在这里怎么用，见[官方 lark-cli 写法](#官方-lark-cli-写法) |
 
 ### 换个格式输出
 
@@ -129,6 +128,51 @@ user-lark-cli --format table im chats
 ```bash
 user-lark-cli --jq '.users[] | {name, id}' contact search-user 张三
 ```
+
+## 官方 lark-cli 写法
+
+用过官方 lark-cli 的话，原来的命令不用改，把开头的 `lark-cli` 换成 `user-lark-cli` 就能运行。身份还是你自己，不需要创建应用，也不用另外授权。
+
+```bash
+user-lark-cli im +messages-send --chat-id 7700000000000000001 --text 构建完成
+user-lark-cli calendar +agenda --start 2027-01-04 --end 2027-01-08
+user-lark-cli docs +fetch --doc "https://example.larksuite.com/docx/xxxx" --doc-format xml --detail full
+user-lark-cli drive +search --query 方案 --doc-types docx --page-size 10
+user-lark-cli task +get-my-tasks
+user-lark-cli event consume im.message.receive_v1 --max-events 1
+```
+
+按官方 lark-cli 1.0.100 统计，436 条快捷命令（`<模块> +<命令>`）里有 403 条可以直接用，其中 78 条有个别选项不支持；另外 33 条没有提供，见下面的表。一条官方命令在这里对应哪条命令、哪些选项不支持（带原因），看它的帮助：
+
+```bash
+user-lark-cli help calendar +agenda
+```
+
+不带 `+` 的官方 API 命令（`<模块> <资源> <方法>`，例如 `calendar events get`）大多不能照原样运行：会在执行前报错，并给出这里做同样事情的命令，什么都不做。官方 261 条 API 命令里，216 条在这里有对应的命令；能照原样运行的只有 `event consume`、`event list`、`event schema`、`wiki spaces list`、`wiki spaces get`、`wiki spaces get_node`、`mindnotes nodes list` 和 `mindnotes nodes create`。
+
+**和官方不一样的地方**
+
+| 写法 | 这里怎么处理 |
+|---|---|
+| `--as bot` | 报错：这里总是用你自己的身份，`--as user` 写不写都行 |
+| 不支持或拼错的选项 | 报错，什么都不做，不会被当成消息内容发出去 |
+| `--dry-run` | 命令能预览就只预览；不能预览的报错，什么都不做 |
+| `--yes` | 删除、转让这类要确认的命令照样要加；不需要确认的命令写了也不影响 |
+| `--format`、`--json`、`--jq` | 和官方一样，写在命令后面也可以 |
+| `--选项=值` | 和 `--选项 值` 一样 |
+| 用户 ID、群 ID | 用数字 ID（`contact search-user`、`im chats` 能查到），不认官方 `ou_`、`oc_` 开头的 ID。消息和话题可以直接写官方的 `om_…`、`omt_…`；两种 ID 对照用 `user-lark-cli im id` |
+| 输出 | 是这里对应命令的 JSON，字段和官方不同。`docs +fetch` 不写 `--doc-format` 时输出 Markdown，写 `--doc-format xml` 得到和官方一样的 DocxXML |
+
+**没有提供的官方命令**（运行时报错并说明原因，什么都不做）
+
+| 官方命令 | 原因 |
+|---|---|
+| `okr` 里目标、关键结果、进展和评论的 20 条命令，例如 `okr +create` | 开发时用的账号上没有 OKR 周期，没法验证 |
+| `vc +meeting-join`、`+meeting-leave`、`+meeting-invite`、`+meeting-end`、`+meeting-screenshot` | 只能由应用机器人执行 |
+| `application +slash-command-list` 等 4 条 | 管理的是官方 CLI 自己的应用 |
+| `mail +template-create`、`+template-update` | 开发时用的账号上没有开通邮件模板，没法验证 |
+| `docs +script` | 官方在本地整理文档草稿用的辅助命令，不读写 Lark 里的数据 |
+| `sheets +cond-format-result-get` | 条件格式的结果是网页打开表格时才算出来的，读不到 |
 
 ## 给 AI 助手用
 

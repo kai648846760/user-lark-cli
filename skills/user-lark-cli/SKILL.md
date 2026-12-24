@@ -26,6 +26,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 - `user-lark-cli help --json [模块] [命令]`：同样内容的 JSON，适合程序读取。
 - 官方 lark-cli 的写法也能直接用：`user-lark-cli im +messages-send --chat-id <id> --text 你好`、`calendar +agenda`、`docs +fetch --doc <链接>`；`help <模块> +<命令>` 显示对应命令。帮助里没有的官方选项会在执行前报错，不会被当成正文；官方有、这里不提供的命令报 `not provided by this CLI` 和原因（例如只有应用机器人能用），不要换别的命令绕过。
 - `event consume <EventKey>` / `event list` / `event schema <key>` = `watch --events …` / `watch list` / `watch schema`。
+- 官方 API 命令（不带 `+` 的 `<模块> <资源> <方法>`，如 `calendar events get`）只有 `event consume` / `list` / `schema`、`wiki spaces list` / `get` / `get_node`、`mindnotes nodes list` / `create` 照原样运行；其余的在执行前报错，`use instead:` 后面是这里做同样事情的命令，照它改写，先看它的帮助。
 - 等某件事发生（新消息、审批结果、文档被改）不要轮询：用 `watch --events <key> --max-events 1 --timeout <时长>`，或按文档监听 `base / docs / sheet / mindnote / whiteboard watch <token>`（例如 `base watch <base> --table T --filter '状态 = 待处理'`）；等 stderr 出现 `[watch] ready` 再触发操作。
 - 多维表格读记录（`base records` / `record-list` / `record-get` …）默认把人员、群组显示成名字；要拿 ID 去筛选、写回或 @ 人时加 `--with-ids`，这些字段变成 `[{id, name}]`。
 - 帮助示例里的用户 / 会话 ID 是占位符（`7600000000000000001`、`7700000000000000001` 这类），照抄前换成真实 ID。
