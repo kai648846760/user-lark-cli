@@ -307,7 +307,12 @@ uninstall() {
   remove_path
   rm -f "$EXE" "$APP/LICENSE" "$APP/THIRD_PARTY_NOTICES.txt"
   rmdir "$APP/bin" 2>/dev/null || true
-  rmdir "$APP" 2>/dev/null || true
+  # The record of the daily look-up of the newest version goes with the program. The program removed it, but a look-up that a command
+  # started just before can still be under way and write it again: until the folder is gone (it never makes the folder).
+  for _ in 1 2 3; do
+    rm -f "$APP/update-check.json" "$APP"/update-check.json.*.tmp
+    if rmdir "$APP" 2>/dev/null; then break; fi
+  done
   echo
   if [ -d "$APP" ]; then say "已卸载。登录数据还在 $(tilde "$APP")，不再需要就删掉它：rm -rf \"$APP\""; else say "已卸载。"; fi
 }
