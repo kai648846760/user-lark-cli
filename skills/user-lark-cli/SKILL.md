@@ -18,7 +18,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
   - 用户就在这台电脑前时，也可以由你在后台运行 `user-lark-cli auth login --browser`：屏幕上会打开一个浏览器窗口，请用户在里面登录（你不要代填账号密码），登录后窗口自动关闭，命令打印“登录成功”并以 0 退出；10 分钟没登录或窗口被关掉时退出码为 1。运行前先告诉用户会弹出窗口。
 - 找不到命令：先试完整路径 `~/.local/bin/user-lark-cli`（刚装完时，已经打开的终端还没有新的 PATH）。
 - 没安装，并且用户要求安装：`curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/install.sh | bash`。由 AI 助手运行时它只安装、不显示二维码，装完再请用户登录。
-- 更新：`user-lark-cli update --check` 只查看有没有新版本（`updateAvailable`，`changes` 是更新内容）。`user-lark-cli update` 会替换程序，只在用户要求时运行；下载、校验、试运行都通过才替换，失败时保留旧版本。输出里的 `stillOld` 是还在用旧版本的进程（例如正在运行的 `watch`），重启后才用新版本。
+- 更新：`user-lark-cli update --check` 只查看有没有新版本（`updateAvailable`，`changes` 是更新内容）。`user-lark-cli update` 会替换程序，只在用户要求时运行；下载、校验、试运行都通过才替换，失败时保留旧版本。输出里的 `stillOld` 是还在用旧版本的进程（例如正在运行的 `watch`），重启后才用新版本。命令出错时 stderr 里如果在 `error:` 下面还有一行 `hint: 有新版本 …`，说明已有新版本、这个错误可能是 Lark 那边的改动造成的：告诉用户可以运行 `user-lark-cli update`，不要自己更新。
 
 ## 找命令
 
@@ -28,6 +28,8 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 - `event consume <EventKey>` / `event list` / `event schema <key>` = `watch --events …` / `watch list` / `watch schema`。
 - 官方 API 命令（不带 `+` 的 `<模块> <资源> <方法>`，如 `calendar events get`）只有 `event consume` / `list` / `schema`、`wiki spaces list` / `get` / `get_node`、`mindnotes nodes list` / `create` 照原样运行；其余的在执行前报错，`use instead:` 后面是这里做同样事情的命令，照它改写，先看它的帮助。
 - 等某件事发生（新消息、审批结果、文档被改）不要轮询：用 `watch --events <key> --max-events 1 --timeout <时长>`，或按文档监听 `base / docs / sheet / mindnote / whiteboard watch <token>`（例如 `base watch <base> --table T --filter '状态 = 待处理'`）；等 stderr 出现 `[watch] ready` 再触发操作。
+- 长期运行的 `watch` / `event consume` / `<kind> watch` 加 `--exit-with-parent`（你退出后它自动结束）；stderr 最后一行是 `[watch] exited — … (reason: …)`（`--quiet` 也有）。退出码：0 正常结束，1 出错（可重启），2 命令写错，3 登录失效（请用户 `auth login`），4 换了账号，5 没人读 stdout，6 stdout 读得太慢积压超限。
+- 停了再开不漏消息：`watch` / `event consume` 加 `--state-file <文件>`，下次用同一个文件启动先补出停着期间的（每条至少一次，按 `messageId` / `eventId` 去重；文件属于另一个账号退出码 4，文件损坏或和 `--profiles` / `--jq` 一起用退出码 2）。
 - 多维表格读记录（`base records` / `record-list` / `record-get` …）默认把人员、群组显示成名字；要拿 ID 去筛选、写回或 @ 人时加 `--with-ids`，这些字段变成 `[{id, name}]`。
 - 帮助示例里的用户 / 会话 ID 是占位符（`7600000000000000001`、`7700000000000000001` 这类），照抄前换成真实 ID。
 - 用户给的是链接时：`docs`、`drive`、`wiki` 的命令直接认链接。`sheet` 用 `--url <链接>`，链接里的 `?sheet=` 不起作用，不是第一张子表时再加 `--sheet <ID 或名称>`。`base` 只认 token：取链接里 `/base/` 后面那段，`?table=` 后面的表 ID 传给 `--table`（知识库 `/wiki/` 链接先用 `base url-resolve <链接>` 换成 token）。

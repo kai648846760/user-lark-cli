@@ -4,7 +4,7 @@
 
 支持 Lark 国际版（larksuite.com）账号，不支持飞书（feishu.cn）账号。这是个人开发的非官方工具，与 Lark 官方无关。
 
-[安装](#安装) · [登录](#登录) · [更新](#更新) · [用法](#用法) · [官方 lark-cli 写法](#官方-lark-cli-写法) · [给 AI 助手用](#给-ai-助手用) · [支持的命令](#支持的命令) · [卸载](#卸载) · [常见问题](#常见问题)
+[安装](#安装) · [登录](#登录) · [更新](#更新) · [用法](#用法) · [实时接收](#实时接收) · [官方 lark-cli 写法](#官方-lark-cli-写法) · [给 AI 助手用](#给-ai-助手用) · [支持的命令](#支持的命令) · [卸载](#卸载) · [常见问题](#常见问题)
 
 ## 安装
 
@@ -62,6 +62,8 @@ user-lark-cli update
 
 登录不受影响。只想看有没有新版本、改了什么，运行 `user-lark-cli update --check`。
 
+命令出错时，如果已经有新版本，错误下面会多一行提示，建议运行 `user-lark-cli update`：Lark 那边改了什么导致出错时，新版本多半已经适配好。程序每天最多在后台查一次新版本，不会让命令变慢；参数写错、登录失效、网络不通时不提示。不想要这个提示，设置环境变量 `LARK_NO_UPDATE_CHECK=1`。
+
 重新运行安装命令也能更新。程序损坏了，或者早先用 git clone 安装的版本更新不了，都可以用它修复，登录会保留。
 
 ## 用法
@@ -77,7 +79,7 @@ user-lark-cli update
 | `user-lark-cli im chats` | 你在的群，结果里有会话 ID |
 | `user-lark-cli im messages 7700000000000000001 20` | 用会话 ID 看最近 20 条消息 |
 | `user-lark-cli im search 发布计划` | 搜索聊天记录 |
-| `user-lark-cli watch` | 实时接收新消息，按 Ctrl+C 停止 |
+| `user-lark-cli watch` | 实时接收新消息，按 Ctrl+C 停止（见[实时接收](#实时接收)） |
 
 ### 文档和表格
 
@@ -128,6 +130,46 @@ user-lark-cli --format table im chats
 ```bash
 user-lark-cli --jq '.users[] | {name, id}' contact search-user 张三
 ```
+
+## 实时接收
+
+`watch` 用和网页版同一条长连接，以你自己的身份实时接收所有会话（单聊、群聊、话题）的新消息、编辑和撤回，每条一行 JSON（stdout）；连接状态写在 stderr。加 `--events` 还能收任务、日程、邮件、审批、妙记等事件。文档、表格、多维表格、思维笔记、画板里的改动用对应的 `watch` 命令按文档监听。
+
+```bash
+user-lark-cli watch 0                                   # 一直接收新消息，按 Ctrl+C 停止
+user-lark-cli watch 300 --chat self                     # 只看自己的单聊，300 秒后退出
+user-lark-cli watch --events all --timeout 1h           # 消息之外的事件也收，1 小时后退出
+user-lark-cli watch --events im.message.reaction.created_v1 --max-events 1   # 收到第一个表情回复就退出
+user-lark-cli event consume im.message.receive_v1       # 官方 lark-cli 的写法
+user-lark-cli watch 0 --state-file ~/.ulc/watch.state   # 停了再开，先补出停着期间的消息
+user-lark-cli docs watch <文档链接>                      # 文档里的改动：谁、什么时候、改了什么
+user-lark-cli watch list                                # 能收哪些事件
+```
+
+**断线不丢消息。** 网络断开、电脑睡眠唤醒、换了网络（Wi-Fi、VPN）都会自动重连，断线期间的消息补回来，每条只输出一次。补不全的情况（断线太久、消息太多）会在 stderr 写明从什么时候到什么时候可能漏了（`catchup_limited`、`events_gap`、`gap_unrecoverable`），不会悄悄漏掉。
+
+**停了再开也不漏。** 加 `--state-file <文件>` 后，`watch` 升级、崩溃或重启机器之后，用同一个文件再启动，会先补出停着期间来的消息和事件，补不全的同样写明。每条至少输出一次，偶尔会重复，读的一方按 `messageId` 去重即可。
+
+**给脚本和 AI 助手用：**
+
+- stderr 打印 `[watch] ready …` 之后发生的事件都会收到；最后一行总是 `[watch] exited — … (reason: …)`。加 `--quiet` 只去掉连接状态行，这两行、警告和漏消息的提示照样打印。
+- 只看退出码就知道下一步：
+
+| 退出码 | 含义 | 该怎么办 |
+|---|---|---|
+| 0 | 正常结束：收够了 `--max-events`、到了时间、Ctrl+C，或启动它的程序已经退出（`--exit-with-parent`） | — |
+| 1 | 其他错误 | 可以重新启动 |
+| 2 | 命令写错了，什么都没启动；或者 `--state-file` 的文件打不开、已损坏、是用别的 `--events` / `--chat` 写的（文件不动） | 改命令；不要之前的进度、想从现在开始，就删掉那个文件 |
+| 3 | 运行中登录失效，到结束时还没恢复 | 运行 `user-lark-cli auth login` 后再启动 |
+| 4 | 登录换成了另一个账号；或者 `--state-file` 的文件是另一个账号的（文件不动） | 换回原来的账号，或者给这个账号用另一个文件 |
+| 5 | 没有人读输出了（读的程序退出了，或 `--jq` 的 jq 结束了） | 检查读取的一方 |
+| 6 | 输出读得太慢，积压太多 | 读快一点，或用 `--events` / `--jq` 少输出一些 |
+
+- `--exit-with-parent`：启动它的程序退出（崩溃、被杀）或关掉它的输入时，`watch` 跟着结束，不会留下没人读的进程。
+- `--profiles a,b`（或 `--all-profiles`）一条命令同时收几个账号；加 `--keep-going` 时某个账号连不上，其他账号继续收。
+- 读得慢不影响连接：没来得及读的行排队等着，不会因此断线或丢消息。
+
+完整说明：`user-lark-cli help watch`、`user-lark-cli help event`。
 
 ## 官方 lark-cli 写法
 
@@ -337,7 +379,7 @@ curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/ski
 
 | 命令 | 作用 |
 |---|---|
-| `watch` | 实时接收消息和事件，每条一行 JSON（stdout）：默认只有新消息、撤回、编辑；--events 选择事件（IM、任务、日程、邮件、审批）；连接状态打印到 stderr |
+| `watch` | 实时接收消息和事件，每条一行 JSON（stdout）：默认只有新消息、撤回、编辑；--events 选择事件（IM、任务、日程、邮件、审批）；断线自动重连并补回，--state-file 停了再开也先补出停着期间的；连接状态打印到 stderr |
 | `watch list` | 列出 watch --events 可用的事件：key、领域和一行说明；以及官方有但这里没有提供的事件和原因 |
 | `watch schema` | 一个事件的字段表（名称、类型、说明）和一条真实运行时录到的示例 |
 | `event` | 官方 lark-cli 的 event 写法：consume = watch --events，list / schema = watch list / watch schema |
