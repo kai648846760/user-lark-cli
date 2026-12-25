@@ -33,6 +33,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 - 多维表格读记录（`base records` / `record-list` / `record-get` …）默认把人员、群组显示成名字；要拿 ID 去筛选、写回或 @ 人时加 `--with-ids`，这些字段变成 `[{id, name}]`。
 - 帮助示例里的用户 / 会话 ID 是占位符（`7600000000000000001`、`7700000000000000001` 这类），照抄前换成真实 ID。
 - 用户给的是链接时：`docs`、`drive`、`wiki` 的命令直接认链接。`sheet` 用 `--url <链接>`，链接里的 `?sheet=` 不起作用，不是第一张子表时再加 `--sheet <ID 或名称>`。`base` 只认 token：取链接里 `/base/` 后面那段，`?table=` 后面的表 ID 传给 `--table`（知识库 `/wiki/` 链接先用 `base url-resolve <链接>` 换成 token）。
+- 手里是知识库节点 token（`wiki node-list` / `node-create` 输出的 `nodeToken`，不是链接）时：`docs` 命令和 `markdown`（.md 节点）直接认，换成节点挂的文档；`drive` 要加 `--type wiki`；`sheet`、`base`、`mindnote`、`slides` 不认，改用 `/wiki/` 链接（用法同上；`sheet info` 只认表格 token），或 `wiki node-get <节点>` 输出的 `objToken`。
 
 ## 输出与退出码
 
@@ -41,6 +42,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 - 帮助里没有的选项（多半拼错了）在执行前报 `unknown option`；帮助「不支持的官方选项」里列的报 `--x is not supported: <原因>`；都是什么都不做，按原因换做法，不要硬试。`--key=value` 和 `--key value` 等价。
 - 空值和纯空白（`""`、`"  "`）当作 ID、名字、文本或选项值时，在发任何请求之前报错，不会被当成「没给」或默认值（例如变量为空的 `im send "$CHAT" 你好` 报错，不会改发给自己）；少数有意义的空值照常生效，如 `group update --desc ""` 清空群描述、`mail edit-draft --subject ""` 清空主题。
 - 写操作结果不确定（超时、连接中断后服务端可能已执行）时报 `WRITE_UNCERTAIN`（退出码 1）并给出核对命令：先按提示核对，不要直接重跑写操作。
+- 写成功了、但有内容没照原样写进去时，输出里有 `warnings`（例如文档正文里 Lark 不收的链接——相对路径 `a.md`、`#锚点`、没写协议的网址——写成了普通文字）：告诉用户，需要链接的话换成完整的 `https://` 地址再写。
 
 ## 安全规则（必须遵守）
 
@@ -61,7 +63,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 | `im` / `group` | 消息收发与编辑撤回、图片文件、转发、搜索、表情、Pin、标签（含规则标签）、标记；建群改群（含群设置、头像）、入群申请、成员与管理员、公告、话题、已读 |
 | `watch` / `event` | 实时消息与 39 种事件（一条长连接，NDJSON 输出）：IM、任务、日程、邮件、审批、个人状态、文档评论，以及审批结果 / 任务指派 / 日程邀请 / 妙记生成等助手卡片事件；`--profiles a,b` 同时收多个账号 |
 | `drive` | 云空间文件：上传下载、导入导出、整理、搜索、评论、权限、版本、本地同步 |
-| `docs` / `whiteboard` | 新版文档读写（Markdown；合并单元格、列宽、颜色、评论等 Markdown 没有的内容用官方的 DocxXML：`docs read <文档> --doc-format xml --detail full` 读，`docs create` / `docs update` 加 `--doc-format xml` 写。改完写回去：读的时候再加 `--raw` 存成 `doc.xml`，然后 `docs update <文档> --command overwrite --file doc.xml`；不加 `--detail full` 就没有颜色、列宽、对齐，写回去会丢。只改几处用 `--command str_replace` / `block_replace`，其余内容和评论不动）、局部修改、图片附件、历史版本；画板读取、导出（JSON / SVG / 源码）、用 Mermaid / PlantUML / SVG / 流程图写入（架构、流程、泳道、时序、状态机、ER、类图、思维导图、饼图、甘特、折线、柱状等），按 JSON 原样复制画板 |
+| `docs` / `whiteboard` | 新版文档读写（Markdown；合并单元格、列宽、颜色、没有标题行的表格（Markdown 表格的第一行一律写成标题行）、评论等 Markdown 没有的内容用官方的 DocxXML：`docs read <文档> --doc-format xml --detail full` 读，`docs create` / `docs update` 加 `--doc-format xml` 写。改完写回去：读的时候再加 `--raw` 存成 `doc.xml`，然后 `docs update <文档> --command overwrite --file doc.xml`；不加 `--detail full` 就没有颜色、列宽、对齐，写回去会丢。只改几处用 `--command str_replace` / `block_replace`，其余内容和评论不动）、局部修改、图片附件、历史版本；画板读取、导出（JSON / SVG / 源码）、用 Mermaid / PlantUML / SVG / 流程图写入（架构、流程、泳道、时序、状态机、ER、类图、思维导图、饼图、甘特、折线、柱状等），按 JSON 原样复制画板 |
 | `wiki` / `markdown` | 知识空间与节点；云空间原生 .md 文件 |
 | `sheet` / `base` | 电子表格；多维表格（表、字段、视图、记录、附件、记录评论、父子记录、引用其他表的选项、仪表盘、表单、工作流、权限） |
 | `slides` / `mindnote` | 幻灯片；思维笔记（节点增删改移、复制分支、文字样式 / 标题级别 / 颜色、备注、完成、高亮、折叠展开、结构与连线、图片，导入 XMind / FreeMind / OPML，导出 .mm / .md / .opml） |
