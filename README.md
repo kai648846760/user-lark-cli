@@ -90,6 +90,7 @@ user-lark-cli update
 | `user-lark-cli docs read "https://example.larksuite.com/docx/xxxx" --doc-format xml --detail full --raw > doc.xml` | 把文档存成 DocxXML 文件，合并单元格、列宽、颜色、编号都在里面 |
 | `user-lark-cli docs update "https://example.larksuite.com/docx/xxxx" --command overwrite --file doc.xml` | 改完 `doc.xml` 后写回原文档 |
 | `user-lark-cli docs create 周报 --file weekly.md` | 用 Markdown 文件新建文档（Lark 不收的链接，如相对路径 `a.md`、`#锚点`，写成普通文字，`warnings` 里逐条列出） |
+| `user-lark-cli docs update "https://example.larksuite.com/docx/xxxx" --command overwrite --doc-format markdown --file doc.md` | Markdown 和官方一样转换：`**粗体**` 紧挨中文标点也算、裸网址变链接、`<br>` 换行、`<b>` `<a href>` 等标签；官方 `docs +fetch` 读出的 Markdown（带 `<callout>`、`<cite>`）改完直接写回 |
 | `user-lark-cli docs read "https://example.larksuite.com/wiki/xxxx"` | 知识库里的文档：`/wiki/` 链接和节点 token（`wiki node-list` 输出的 `nodeToken`）所有 `docs` 命令都认 |
 | `user-lark-cli sheet read --url "https://example.larksuite.com/sheets/xxxx" --range A1:C10` | 读表格的一块区域（第一张子表；别的子表加 `--sheet 名称`） |
 | `user-lark-cli base records xxxx --limit 20` | 读多维表格的记录，`xxxx` 是链接里 `/base/` 后面那一段 |

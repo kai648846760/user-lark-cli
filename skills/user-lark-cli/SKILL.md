@@ -43,6 +43,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 - 空值和纯空白（`""`、`"  "`）当作 ID、名字、文本或选项值时，在发任何请求之前报错，不会被当成「没给」或默认值（例如变量为空的 `im send "$CHAT" 你好` 报错，不会改发给自己）；少数有意义的空值照常生效，如 `group update --desc ""` 清空群描述、`mail edit-draft --subject ""` 清空主题。
 - 写操作结果不确定（超时、连接中断后服务端可能已执行）时报 `WRITE_UNCERTAIN`（退出码 1）并给出核对命令：先按提示核对，不要直接重跑写操作。
 - 写成功了、但有内容没照原样写进去时，输出里有 `warnings`（例如文档正文里 Lark 不收的链接——相对路径 `a.md`、`#锚点`、没写协议的网址——写成了普通文字）：告诉用户，需要链接的话换成完整的 `https://` 地址再写。
+- 写文档的 Markdown 和官方一样认：中文旁边的 `**粗体**`、裸网址、`<br>`、`<b>` `<i>` `<a href>` 等行内标签、官方 `docs +fetch` 读出的 `<callout emoji=…>…</callout>` 和 `<cite type="user" user-id=…>`、引用式链接；`<cite>` 里的人要数字用户 ID 或 `self`（官方读出的 `ou_…` 换不成人，会报错，用 `contact search-user` 查数字 ID）。
 
 ## 安全规则（必须遵守）
 
