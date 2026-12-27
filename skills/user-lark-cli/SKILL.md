@@ -45,6 +45,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 - 写成功了、但有内容没照原样写进去时，输出里有 `warnings`（例如文档正文里 Lark 不收的链接——相对路径 `a.md`、`#锚点`、没写协议的网址——写成了普通文字）：告诉用户，需要链接的话换成完整的 `https://` 地址再写。
 - 写文档的 Markdown 和官方一样认：中文旁边的 `**粗体**`、裸网址、`<br>`、`<b>` `<i>` `<a href>` 等行内标签、官方 `docs +fetch` 读出的 `<callout emoji=…>…</callout>` 和 `<cite type="user" user-id=…>`、引用式链接；`<cite>` 里的人要数字用户 ID 或 `self`（官方读出的 `ou_…` 换不成人，会报错，用 `contact search-user` 查数字 ID）。
 - Markdown 里行首的 DocxXML 块标签（`<table>`、`<checkbox>`、`<pre>`、`<whiteboard>` 等）按 DocxXML 写。`docs update --command overwrite` 和 `docs create`（不给名称时）把第一行 `# 标题` 当文档标题、不写进正文；读出来改完覆盖回去不会多出一个标题。`str_replace` 的 `--content` 是 Markdown（原样的 `*` `_` 写成 `\*` `\_`），找到多处时报错、什么都不改：先确认要不要全换，全换加 `--all`，只换一处就把 `--pattern` 写长一点。
+- `docs read` 读出的段落里的换行（Shift+Enter）是行尾两个空格加下一行（同官方），改 Markdown 时别删这两个空格，删了写回就变成两段；也可以写 `<br>`。
 
 ## 安全规则（必须遵守）
 
