@@ -92,7 +92,7 @@ user-lark-cli update
 | `user-lark-cli docs create 周报 --file weekly.md` | 用 Markdown 文件新建文档（Lark 不收的链接，如相对路径 `a.md`、`#锚点`，写成普通文字，`warnings` 里逐条列出） |
 | `user-lark-cli docs update "https://example.larksuite.com/docx/xxxx" --command overwrite --doc-format markdown --file doc.md` | Markdown 和官方一样转换：`**粗体**` 紧挨中文标点也算、裸网址变链接、`<br>` 换行、`<b>` `<a href>` 等标签，行首的 `<table>` `<checkbox>` 等 DocxXML 块标签照 DocxXML 写；文档标题和官方一样（`<title>`，或整篇唯一的 `#` 一级标题），段落里的换行（Shift+Enter）是行尾两个空格，`docs read` 读出来改完覆盖回去不变；官方 `docs +fetch` 读出的 Markdown（带 `<callout>`、`<cite>`）改完直接写回 |
 | `user-lark-cli docs update "https://example.larksuite.com/docx/xxxx" --command str_replace --pattern 旧说法 --content '**新说法**'` | 只改几个字，其余内容和评论不动；`--content` 按 Markdown 写；找到多处时要加 `--all` 才替换，否则报错、什么都不改 |
-| `user-lark-cli docs read "https://example.larksuite.com/wiki/xxxx"` | 知识库里的文档：`/wiki/` 链接和节点 token（`wiki node-list` 输出的 `nodeToken`）所有 `docs` 命令都认；页面移到云盘后，旧的 `/wiki/` 链接也照样能读写 |
+| `user-lark-cli docs read "https://example.larksuite.com/wiki/xxxx"` | 知识库里的文档：`/wiki/` 链接和节点 token（`wiki node-list` 输出的 `nodeToken`）所有 `docs` 命令都认；页面移到云盘后，旧的 `/wiki/` 链接也照样能读写（`drive` 命令也认） |
 | `user-lark-cli sheet read --url "https://example.larksuite.com/sheets/xxxx" --range A1:C10` | 读表格的一块区域（第一张子表；别的子表加 `--sheet 名称`） |
 | `user-lark-cli base records xxxx --limit 20` | 读多维表格的记录，`xxxx` 是链接里 `/base/` 后面那一段 |
 | `user-lark-cli drive upload report.pdf` | 上传文件 |

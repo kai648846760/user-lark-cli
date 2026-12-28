@@ -44,7 +44,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 - 写操作结果不确定（超时、连接中断后服务端可能已执行）时报 `WRITE_UNCERTAIN`（退出码 1）并给出核对命令：先按提示核对，不要直接重跑写操作。
 - 写成功了、但有内容没照原样写进去时，输出里有 `warnings`（例如文档正文里 Lark 不收的链接——相对路径 `a.md`、`#锚点`、没写协议的网址——写成了普通文字）：告诉用户，需要链接的话换成完整的 `https://` 地址再写。
 - 写文档的 Markdown 和官方一样认：中文旁边的 `**粗体**`、裸网址、`<br>`、`<b>` `<i>` `<a href>` 等行内标签、官方 `docs +fetch` 读出的 `<callout emoji=…>…</callout>` 和 `<cite type="user" user-id=…>`、引用式链接；`<cite>` 里的人要数字用户 ID 或 `self`（官方读出的 `ou_…` 换不成人，会报错，用 `contact search-user` 查数字 ID）。
-- 知识库页面移到云盘后，旧的 `/wiki/` 链接和节点 token 仍能交给 `docs` 命令读写；`wiki node-get` 对它返回 `movedToDrive: true`。
+- 知识库页面移到云盘后，旧的 `/wiki/` 链接和节点 token 仍能交给 `docs` 命令读写（旧链接交给 `drive` 等命令也行）；`wiki node-get` 对它返回 `movedToDrive: true`。
 - Markdown 里行首的 DocxXML 块标签（`<table>`、`<checkbox>`、`<pre>`、`<whiteboard>` 等）按 DocxXML 写。`docs update --command overwrite` 和 `docs create`（不给名称时）的文档标题同官方：写了 `<title>` 以它为准；否则整篇唯一的 `#` 一级标题是标题、不写进正文，有两个以上都留在正文。`docs read` 在正文有一级标题时把标题读成 `<title>…</title>`，读出来改完覆盖回去不变。`str_replace` 的 `--content` 是 Markdown（原样的 `*` `_` 写成 `\*` `\_`），找到多处时报错、什么都不改：先确认要不要全换，全换加 `--all`，只换一处就把 `--pattern` 写长一点。
 - `docs read` 读出的段落里的换行（Shift+Enter）是行尾两个空格加下一行（同官方），改 Markdown 时别删这两个空格，删了写回就变成两段；也可以写 `<br>`。
 
