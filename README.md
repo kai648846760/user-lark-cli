@@ -149,7 +149,7 @@ user-lark-cli docs watch <文档链接>                      # 文档里的改�
 user-lark-cli watch list                                # 能收哪些事件
 ```
 
-**断线不丢消息。** 网络断开、电脑睡眠唤醒、换了网络（Wi-Fi、VPN）都会自动重连，断线期间的消息补回来，每条只输出一次。补不全的情况（断线太久、消息太多）会在 stderr 写明从什么时候到什么时候可能漏了（`catchup_limited`、`events_gap`、`gap_unrecoverable`），不会悄悄漏掉。
+**断线不丢消息。** 网络断开、电脑睡眠唤醒、换了网络（Wi-Fi、VPN）都会自动重连，断线期间的消息补回来（包括话题里的回复），每条只输出一次。补不全的情况（断线太久、消息太多）会在 stderr 写明从什么时候到什么时候可能漏了（`catchup_limited`、`events_gap`、`gap_unrecoverable`），不会悄悄漏掉。
 
 **停了再开也不漏。** 加 `--state-file <文件>` 后，`watch` 升级、崩溃或重启机器之后，用同一个文件再启动，会先补出停着期间来的消息和事件，补不全的同样写明。每条至少输出一次，偶尔会重复，读的一方按 `messageId` 去重即可。
 
@@ -382,7 +382,7 @@ curl -fsSL https://raw.githubusercontent.com/kai648846760/user-lark-cli/main/ski
 
 | 命令 | 作用 |
 |---|---|
-| `watch` | 实时接收消息和事件，每条一行 JSON（stdout）：默认只有新消息、撤回、编辑；--events 选择事件（IM、任务、日程、邮件、审批）；断线自动重连并补回，--state-file 停了再开也先补出停着期间的；连接状态打印到 stderr |
+| `watch` | 实时接收消息和事件，每条一行 JSON（stdout）：默认只有新消息、撤回、编辑；--events 选择事件（IM、任务、日程、邮件、审批）；断线自动重连并补回（含话题回复），--state-file 停了再开也先补出停着期间的；连接状态打印到 stderr |
 | `watch list` | 列出 watch --events 可用的事件：key、领域和一行说明；以及官方有但这里没有提供的事件和原因 |
 | `watch schema` | 一个事件的字段表（名称、类型、说明）和一条真实运行时录到的示例 |
 | `event` | 官方 lark-cli 的 event 写法：consume = watch --events，list / schema = watch list / watch schema |

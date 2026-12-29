@@ -29,6 +29,7 @@ user-lark-cli auth status     # ok:true、cookieValid:true 才算已登录；kee
 - 官方 API 命令（不带 `+` 的 `<模块> <资源> <方法>`，如 `calendar events get`）只有 `event consume` / `list` / `schema`、`wiki spaces list` / `get` / `get_node`、`mindnotes nodes list` / `create` 照原样运行；其余的在执行前报错，`use instead:` 后面是这里做同样事情的命令，照它改写，先看它的帮助。
 - 等某件事发生（新消息、审批结果、文档被改）不要轮询：用 `watch --events <key> --max-events 1 --timeout <时长>`，或按文档监听 `base / docs / sheet / mindnote / whiteboard watch <token>`（例如 `base watch <base> --table T --filter '状态 = 待处理'`）；等 stderr 出现 `[watch] ready` 再触发操作。
 - 长期运行的 `watch` / `event consume` / `<kind> watch` 加 `--exit-with-parent`（你退出后它自动结束）；stderr 最后一行是 `[watch] exited — … (reason: …)`（`--quiet` 也有）。退出码：0 正常结束，1 出错（可重启），2 命令写错，3 登录失效（请用户 `auth login`），4 换了账号，5 没人读 stdout，6 stdout 读得太慢积压超限。
+- 断线重连后，断线期间的消息（包括话题回复，`source:"gapfill"`）自动补回；补不回来的（编辑、撤回、文档评论等只有推送的事件，或搜索失败）在 stderr 用 `events_gap` 写明时间段。`--gap-fill no-threads` 不搜话题回复。
 - 停了再开不漏消息：`watch` / `event consume` 加 `--state-file <文件>`，下次用同一个文件启动先补出停着期间的（每条至少一次，按 `messageId` / `eventId` 去重；文件属于另一个账号退出码 4，文件损坏或和 `--profiles` / `--jq` 一起用退出码 2）。
 - 多维表格读记录（`base records` / `record-list` / `record-get` …）默认把人员、群组显示成名字；要拿 ID 去筛选、写回或 @ 人时加 `--with-ids`，这些字段变成 `[{id, name}]`。
 - 帮助示例里的用户 / 会话 ID 是占位符（`7600000000000000001`、`7700000000000000001` 这类），照抄前换成真实 ID。
